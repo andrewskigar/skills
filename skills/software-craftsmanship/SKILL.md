@@ -15,7 +15,10 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
    - *Existing codebase*: Inspect neighboring modules, entry points, error conventions, and tests first. Match the repository's established architecture, naming, and idioms unless the task explicitly asks to migrate them. Keep changes scoped to the task; refactor surrounding code only when it directly blocks the change.
    - *New project*: Establish explicit module boundaries around external I/O (storage, network, clock, third-party APIs), a single error-handling strategy, and cohesive domain modules before adding abstractions.
 2. **Load branch references before designing or editing.**
-   - Designing module boundaries, coupling/cohesion, SOLID, Law of Demeter, or functional composition → read [`references/architecture.md`](references/architecture.md).
+   - Designing module boundaries, coupling/cohesion, SOLID, Law of Demeter, control-flow complexity, or type-driven boundary parsing → read [`references/architecture.md`](references/architecture.md).
+   - Structuring packages/components, Hexagonal Ports & Adapters, or resolving circular dependencies → read [`references/components-and-boundaries.md`](references/components-and-boundaries.md).
+   - Writing async/concurrent code, network I/O, retries, or resource lifecycles → read [`references/concurrency-and-reliability.md`](references/concurrency-and-reliability.md).
+   - Changing public APIs, serialized payloads, or DB schemas in an existing system → read [`references/evolution-and-compatibility.md`](references/evolution-and-compatibility.md).
    - Choosing, introducing, or removing a design pattern → read [`references/patterns.md`](references/patterns.md).
    - Refactoring existing code, diagnosing smells, or performing a code review → read [`references/smells-and-refactoring.md`](references/smells-and-refactoring.md).
    - Writing or reviewing language-specific code → read the matching language reference:

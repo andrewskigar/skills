@@ -32,3 +32,13 @@ Aim for **data coupling** (passing only the values a unit needs) and avoid stron
 - **LSP (Liskov Substitution):** Subtypes and interface implementations must honor the caller's behavioral contract, not just the type signature.
 - **ISP (Interface Segregation):** Define narrow, consumer-owned interfaces (1–3 methods) so callers never depend on methods they don't use.
 - **DIP (Dependency Inversion):** High-level domain logic depends on consumer-owned abstractions at volatile I/O boundaries; wire concrete adapters at the Composition Root.
+
+## Control-flow complexity & readability
+- **Keep cognitive complexity low with flat control flow:** Target $\le 2\text{--}3$ levels of nesting. Handle preconditions and edge cases with guard clauses and early returns so the happy path stays left-aligned, and drop redundant `else` blocks after `return`/`throw`/`continue`.
+- **Name complex conditions:** Extract boolean expressions with 3+ clauses or mixed `&&`/`||` into named variables or pure predicates; prefer positive conditionals over double negatives.
+- **Keep flat dispatch intact:** A readable, exhaustive `switch`/`match` has low cognitive load—avoid shattering it into shallow classes just to satisfy a cyclomatic-complexity number.
+
+## Type-driven design & boundary parsing ("Parse, don't validate")
+- **Parse once at the barricade:** Convert untrusted external input (HTTP, CLI, env, DB, webhooks) into refined domain types (Value Objects, enums, newtypes) at the boundary instead of returning `boolean` validators that discard proof and force repeated checks downstream.
+- **Make illegal states unrepresentable:** Replace correlated boolean/nullable field bags (`isLoading`, `error`, `data`) with discriminated unions or algebraic enums so each variant carries only its valid fields.
+- **Keep internal functions total:** Once data is parsed into valid domain types, trust those invariants inside the core without repeating shotgun null/format checks.

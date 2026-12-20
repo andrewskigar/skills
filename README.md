@@ -7,8 +7,9 @@ Built to follow the open [Agent Skills specification](https://agentskills.io) fo
 ## Repository layout
 
 - [`skills/`](skills/) — Portable agent skills ready to install or symlink.
-  - [`skills/software-craftsmanship/`](skills/software-craftsmanship/SKILL.md) — Authoring-first engineering skill with progressive-disclosure references for architecture principles, design patterns, code smells/refactoring, and language idioms (**PHP**, **JavaScript/TypeScript/React**, **Go**, **Python**, **Rust**).
-- [`research/`](research/README.md) — Primary-source research base (35 topic notes + [master bibliography](research/sources.md)) covering foundations, architectural integrity (coupling, cohesion, composition, Law of Demeter, SOLID, deep modules, principle conflicts), and 20 core design patterns.
+  - [`skills/software-craftsmanship/`](skills/software-craftsmanship/SKILL.md) — Authoring-first engineering skill with progressive-disclosure references for architecture principles, component boundaries, concurrency/reliability, API evolution, design patterns, code smells/refactoring, and language idioms (**PHP**, **JavaScript/TypeScript/React**, **Go**, **Python**, **Rust**).
+  - [`skills/testing-craftsmanship/`](skills/testing-craftsmanship/SKILL.md) — Behavior-first testing discipline covering Meszaros test doubles (preferring real implementations and fakes over mocks), deterministic seams, characterization tests, and language-specific test idioms.
+- [`research/`](research/README.md) — Primary-source research base (41 topic notes + [master bibliography](research/sources.md)) covering foundations, architectural integrity (coupling, cohesion, composition, Law of Demeter, SOLID, deep modules, type-driven design, component boundaries, concurrency, evolution, principle conflicts), and 20 core design patterns.
 
 ## Installing a skill
 

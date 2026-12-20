@@ -21,6 +21,8 @@ Core code-level craftsmanship, clarity, error handling, and refactoring discipli
 | Code Smells & Refactoring | [code-smells-and-refactoring.md](foundations/code-smells-and-refactoring.md) | Fowler & Beck's 24-smell catalog and small-step refactoring discipline |
 | DRY, YAGNI & KISS | [dry-yagni-kiss.md](foundations/dry-yagni-kiss.md) | Knowledge vs. code duplication, Rule of Three, speculative generality, wrong abstractions |
 | Separation of Concerns & Information Hiding | [separation-of-concerns-and-information-hiding.md](foundations/separation-of-concerns-and-information-hiding.md) | Dijkstra EWD447, Parnas 1972 KWIC decomposition, encapsulation, information leakage |
+| Control-Flow Complexity & Readability | [complexity-and-control-flow.md](foundations/complexity-and-control-flow.md) | Cyclomatic vs. Cognitive Complexity, guard clauses, shallow nesting, named predicates |
+| Testing & Testability | [testing-and-testability.md](foundations/testing-and-testability.md) | Behavior-first tests, Meszaros test doubles, fakes over mocks, seams, Test Pyramid |
 
 ---
 
@@ -37,6 +39,10 @@ Structural integrity, modularity, dependency management, and how competing princ
 | Immutability | [immutability.md](architecture/immutability.md) | Minimizing mutability, defensive copying, value semantics, Functional Core / Imperative Shell |
 | SOLID Principles | [solid.md](architecture/solid.md) | SRP, OCP (Meyer vs. Martin), LSP (Liskov & Wing), ISP, DIP, and major critiques |
 | Deep Modules & Complexity | [deep-modules-and-complexity.md](architecture/deep-modules-and-complexity.md) | Ousterhout's complexity model, deep vs. shallow modules, strategic vs. tactical programming |
+| Type-Driven Design & Boundary Parsing | [type-driven-design-and-boundary-parsing.md](architecture/type-driven-design-and-boundary-parsing.md) | Make illegal states unrepresentable, Parse Don't Validate, sum types, boundary barricades |
+| Component Architecture & Boundaries | [component-architecture-and-boundaries.md](architecture/component-architecture-and-boundaries.md) | Clean Architecture ADP/CCP/SDP/SAP, $C_a$/$C_e$/$I$, Hexagonal Ports & Adapters, Bounded Contexts |
+| Concurrency & Reliability | [concurrency-and-reliability.md](architecture/concurrency-and-reliability.md) | Timeouts, cancellation, structured concurrency, idempotency, retries, resource cleanup |
+| Evolution & Backward Compatibility | [evolution-and-backward-compatibility.md](architecture/evolution-and-backward-compatibility.md) | Hyrum's Law, Postel's Law vs. RFC 9413, Expand-and-Contract, additive-first evolution |
 | Principle Conflicts | [principle-conflicts.md](architecture/principle-conflicts.md) | Decision guide for 7 recurring tensions (DRY vs. coupling, LoD vs. fluent APIs, etc.) |
 
 ---

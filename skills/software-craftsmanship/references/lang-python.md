@@ -11,7 +11,7 @@ Apply these idioms alongside `SKILL.md` when writing or reviewing Python (3.10+)
 ## Immutability, value objects & parameters
 - **Use `@dataclass(frozen=True, slots=True)`** (PEP 557) for immutable Value Objects—it generates structural `__eq__` and `__hash__` automatically; enforce invariants in `__post_init__`.
 - **Avoid mutable default arguments** (`def f(items=None):`) and module-level mutable globals (common coupling).
-- **Use keyword-only arguments (`def f(*, a: int, b: str)`)** (PEP 3102) for functions with 3+ parameters or boolean/optional settings to weaken positional coupling.
+- **Use keyword-only arguments (`def f(*, a: int, b: str)`)** (PEP 3102) for functions that exceed the `SKILL.md` parameter threshold (more than 3 parameters, or any boolean/optional setting) to weaken positional coupling.
 - **Use `Enum` / `StrEnum` and `match` (PEP 634)** for closed state machines and variants instead of raw string comparisons.
 
 ## Composition, errors & resources

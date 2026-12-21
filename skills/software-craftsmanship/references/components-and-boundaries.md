@@ -13,6 +13,7 @@ Load this reference when structuring packages/modules/crates, separating domain 
 - **Respect Bounded Context boundaries:** Let separate domains (e.g., Billing vs. Shipping) own their own models even when entity names overlap (`Customer`, `Order`) rather than forcing a single mega-model.
 
 ## Language boundary enforcement
+Import other components only through their explicit public surface, never their internal files, and enforce boundary rules mechanically (compiler visibility, package exports, or static boundary linters) rather than by convention alone:
 - **Go:** Compiler forbids package import cycles; place non-public packages under `internal/` so external modules cannot import them.
 - **Rust:** Use workspace crates and `pub(crate)` visibility to enforce strict dependency direction at compile time.
 - **TypeScript / JavaScript:** Expose explicit package entry points (`exports` in `package.json`) and avoid wide barrel files (`index.ts` re-exporting internals) that create circular imports and hide coupling.

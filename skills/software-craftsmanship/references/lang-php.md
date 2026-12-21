@@ -10,7 +10,7 @@ Apply these idioms alongside `SKILL.md` when writing or reviewing modern PHP (8.
 
 ## Constructors, functions & parameters
 - **Use constructor property promotion** to keep DI concise and explicit.
-- **Use named arguments** when calling functions with 3+ optional/boolean parameters to eliminate positional coupling; prefer splitting flag arguments into separate methods.
+- **Use named arguments** when calling functions that exceed the `SKILL.md` parameter threshold (more than 3 parameters, or any optional/boolean parameter) to eliminate positional coupling; prefer splitting flag arguments into separate methods.
 - **Use first-class callables (`$fn(...)`) and closures** for single-method Strategy or Command callbacks instead of boilerplate one-method classes.
 
 ## Interfaces, traits & PSR boundaries

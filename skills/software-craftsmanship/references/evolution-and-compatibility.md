@@ -10,7 +10,8 @@ Load this reference when modifying public APIs, shared libraries, serialized pay
   2. *Migrate*: move callers and readers to the new contract while keeping the old one working.
   3. *Contract*: remove the deprecated path only after callers have migrated.
 - **Be strict on validation, explicit on forward compatibility (RFC 9413):** Reject malformed inputs clearly at boundaries instead of silently guessing (Postel's Law can calcify bugs), while explicitly deciding whether unknown extra fields are ignored (for forward-compatible JSON/events) or rejected (for strict configs).
-- **Deprecate with a replacement:** Mark deprecated APIs with language-native annotations, point to the replacement, and avoid silent behavioral flips under the same name.
+- **Deprecate with a replacement:** Mark deprecated APIs with language-native annotations, point to the replacement, track remaining usage, and state a planned removal milestone; avoid silent behavioral flips under the same name.
+- **Retire names permanently:** Never reuse a removed field name, enum value, wire tag (Protobuf field number), or column name for a different meaning—old producers and stored data still carry it.
 
 ## Language idioms
 - **Go:** Honor compatibility on exported package APIs (Go 1 compatibility mindset); add new struct fields with safe zero values; use explicit JSON struct tags so field renames never break wire formats.

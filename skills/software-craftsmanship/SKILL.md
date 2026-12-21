@@ -3,7 +3,7 @@ name: software-craftsmanship
 description: Software engineering principles, architectural integrity, and language idioms for writing clean, consistent code. Use when writing new features, designing modules, refactoring existing code, choosing design patterns, or reviewing code quality in PHP, JavaScript/TypeScript/React, Go, Python, or Rust.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   compatibility: "Agent Skills spec (Claude Code, Antigravity, Pi, Codex)"
 ---
 
@@ -12,12 +12,12 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
 ## Workflow
 
 1. **Orient to the codebase.**
-   - *Existing codebase*: Inspect neighboring modules, entry points, error conventions, and tests first. Match the repository's established architecture, naming, and idioms unless the task explicitly asks to migrate them.
+   - *Existing codebase*: Inspect neighboring modules, entry points, error conventions, and tests first. Match the repository's established architecture, naming, and idioms unless the task explicitly asks to migrate them. Done when you can name 1–3 existing analogues of what you are building (a similar endpoint, component, or module) and the helpers, types, and conventions you will reuse.
    - *New project*: Establish explicit module boundaries around external I/O (storage, network, clock, third-party APIs), a single error-handling strategy, and cohesive domain modules before adding abstractions.
 2. **Load branch references before designing or editing.**
-   - Designing module boundaries, coupling/cohesion, SOLID, Law of Demeter, control-flow complexity, or type-driven boundary parsing → read [`references/architecture.md`](references/architecture.md).
+   - Designing module boundaries, coupling/cohesion, SOLID, or Law of Demeter → read [`references/architecture.md`](references/architecture.md).
    - Structuring packages/components, Hexagonal Ports & Adapters, or resolving circular dependencies → read [`references/components-and-boundaries.md`](references/components-and-boundaries.md).
-   - Writing async/concurrent code, network I/O, retries, or resource lifecycles → read [`references/concurrency-and-reliability.md`](references/concurrency-and-reliability.md).
+   - Writing async/concurrent code, network I/O, retries, transactions, or resource lifecycles → read [`references/concurrency-and-reliability.md`](references/concurrency-and-reliability.md).
    - Changing public APIs, serialized payloads, or DB schemas in an existing system → read [`references/evolution-and-compatibility.md`](references/evolution-and-compatibility.md).
    - Choosing, introducing, or removing a design pattern → read [`references/patterns.md`](references/patterns.md).
    - Refactoring existing code, diagnosing smells, or performing a code review → read [`references/smells-and-refactoring.md`](references/smells-and-refactoring.md).
@@ -29,7 +29,7 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
      - Rust → [`references/lang-rust.md`](references/lang-rust.md)
 3. **Design boundaries and contracts.** Apply the core heuristics and conflict tie-breakers below so complexity stays hidden behind *deep modules* with clear ownership.
 4. **Implement in small, verifiable steps.** Keep structural refactoring and behavioral changes in separate steps (*Two Hats*), verifying with the project's tests and linters after each step. When writing or changing tests—including characterization tests before a refactor—apply the `testing-craftsmanship` skill.
-5. **Run the self-check gate.** Complete every item in **Self-check before finishing** before reporting done.
+5. **Run the self-check gate.** Answer every question in **Self-check before finishing** against the full diff before reporting done.
 
 ## Agent discipline
 
@@ -48,27 +48,38 @@ These rules target the failure modes most common in agent-written code; apply th
 
 ## Core design heuristics
 
-### Deep modules, cohesion & coupling
+### Modules, coupling & boundaries
 - **Prefer deep modules.** Hide substantial logic behind a small, simple interface. Inline or merge *shallow* pass-through classes and one-line wrappers that expose as much complexity as they hide.
 - **Hide design decisions, not just fields.** Group operations that share a secret (wire format, storage layout, invariant) in the same module so changing that secret touches one place.
-- **Split by actor, not by line count.** Separate responsibilities when they change for different stakeholders or partition into disjoint state clusters. Keep cohesive operations on the same representation together.
 - **Keep dependencies explicit and acyclic.** Pass collaborators through constructors or parameters (Composition Root at the edge). Keep module-level state immutable.
-- **Favor composition over inheritance.** Assemble behavior from small collaborators, traits, or functions. Reach for inheritance only for a genuine behavioral subtype that honors Liskov substitutability (no weakened postconditions, strengthened preconditions, or surprised callers).
-
-### Interfaces, boundaries & Demeter
-- **Tell, don't ask on behavioral objects.** Put operations next to the state they govern instead of pulling nested collaborators out to decide externally (`order.applyDiscount(code)` instead of `order.getCustomer().getTier().getDiscount()`).
-- **Allow chaining on data structures and pipelines.** Treat DTOs, configs, fluent builders, and immutable collection pipelines as transparent data—chaining there is idiomatic.
+- **Favor composition over inheritance.** Assemble behavior from small collaborators, traits, or functions. Reach for inheritance only for a genuine behavioral subtype that honors Liskov substitutability (no weakened postconditions, strengthened preconditions, or `UnsupportedOperation` overrides).
+- **Tell, don't ask on behavioral objects.** Put operations next to the state they govern instead of pulling nested collaborators out to decide externally (`order.applyDiscount(code)` instead of `order.getCustomer().getTier().getDiscount()`). Chaining on DTOs, configs, fluent builders, and immutable collection pipelines is idiomatic.
 - **Isolate third-party and I/O boundaries.** Wrap external SDKs, databases, clocks, and HTTP clients behind small, consumer-owned interfaces so domain logic stays testable and portable.
 
-### Functions, state & errors
-- **Extract a function only when it creates a simpler abstraction.** Keep a linear 25–60 line flow together when splitting would pass 4+ local variables between conjoined single-use helpers.
-- **Separate commands from queries.** Functions that mutate state return nothing (or a status/result); functions that answer questions leave observable state unchanged.
-- **Default to immutability across boundaries.** Pass immutable values, value objects, and read-only views between modules. Confine mutation locally inside a function or builder when constructing collections or optimizing a measured hot path.
-- **Define errors out of existence where sensible; fail fast otherwise.** Design APIs so invalid states are unrepresentable or handled naturally (e.g. `delete` on a missing key as a no-op if appropriate). At untrusted boundaries, validate once into typed domain values; inside trusted code, fail loudly with preserved context/cause instead of swallowing errors or returning sentinel magic values.
+### Types & parsing
+- **Parse once at the boundary.** Convert untrusted input (HTTP, CLI, env, DB rows, webhooks) into refined domain types (Value Objects, enums, newtypes) where it enters, returning typed results rather than `boolean` validators that discard the proof.
+- **Make illegal states unrepresentable.** Replace correlated boolean/nullable field bags (`isLoading`, `error`, `data`) with discriminated unions or algebraic enums so each variant carries only its valid fields.
 
-### Naming & comments
+### Functions & control flow
+- **Keep control flow flat.** Handle preconditions with guard clauses and early returns so the happy path stays left-aligned within 2–3 nesting levels; drop `else` after `return`/`throw`/`continue`.
+- **Name complex conditions.** Extract boolean expressions with 3+ clauses or mixed `&&`/`||` into named variables or predicates, phrased positively.
+- **Keep flat dispatch intact.** A readable, exhaustive `switch`/`match` is low cognitive load; leave it whole rather than shattering it into classes to satisfy a complexity metric.
+- **Apply the parameter threshold.** When a function takes more than 3 parameters, or any boolean/mode flag, split flag-driven behavior into separate functions and pass the rest as named/keyword arguments or a parameter/options object.
+- **Return results instead of mutating inputs.** Return values (or tuples/structs) rather than using output parameters, and leave arguments unmodified unless the function is named and documented as an in-place mutator.
+- **Separate commands from queries.** Functions that mutate state return nothing (or a status/result); functions that answer questions leave observable state unchanged.
+- **Default to immutability across boundaries.** Pass immutable values, value objects, and read-only views between modules; copy mutable collections on ingress and egress when invariants depend on them.
+- **Define errors out of existence where sensible; fail fast otherwise.** Design APIs so edge cases are handled naturally (e.g. `delete` on a missing key as a no-op, an empty collection instead of `null`). Inside trusted code, fail loudly with preserved context/cause instead of swallowing errors or returning sentinel magic values.
+
+### Naming
 - **Match name length to scope.** Use short, conventional names in tight scopes (`i`, `ctx`, `tx`) and precise domain vocabulary across module boundaries.
-- **Comment the non-obvious.** Document *why* (invariants, trade-offs, external quirks, subtle ordering) and public interface contracts. Skip comments that paraphrase what the code already says.
+- **Name by domain role.** Say what a value represents (`overdueInvoices`), not its type or how it was computed (`filteredList`); keep generic names (`data`, `info`, `tmp`, `obj`, `result`, `manager`, `helper`, `util`) to scopes of a few lines.
+- **Shape names by kind.** Booleans read as positive predicates (`isActive`, `hasAccess`, `canRetry`); commands are verb phrases (`sendInvoice`); queries name the returned value (`totalDue`); side effects show in the name (`getOrCreateUser`).
+- **Put units in untyped quantities.** `timeoutMs`, `sizeBytes`, `priceCents`—unless a type (`Duration`, `Money`) already carries the unit.
+
+### Comments
+- **Comment the non-obvious.** Document *why* (invariants, trade-offs, external quirks, subtle ordering), units and bounds, and links to external specs or bug reports. When a comment would explain *what* a block does, extract a named function or variable instead.
+- **Document public contracts.** Give every exported module, type, and function a doc comment in the language's convention describing inputs, outputs, errors, and side effects—not its implementation.
+- **Keep comments in sync.** Update or delete affected comments in the same edit that changes the code. Committed code carries no commented-out code or bylines, and every `TODO` names the missing condition or links an issue.
 
 ## Conflict tie-breakers
 
@@ -77,21 +88,21 @@ Principles pull in opposite directions. Resolve recurring tensions with these de
 | Tension | Default decision |
 | --- | --- |
 | **DRY vs. low coupling** | Deduplicate *knowledge* (one business rule or wire format that must change together). Leave similar-looking code separate across independent actors or bounded contexts; wait for the Rule of Three before extracting cross-module helpers, and split rather than adding boolean mode flags. |
-| **Small functions vs. deep modules** | Extract when the helper has a self-contained name and simpler signature than its body; keep linear steps inline rather than creating conjoined micro-methods. |
-| **SRP vs. cohesion** | Split on *Divergent Change* (different actors/disjoint state); keep together when operations share one hidden representation (e.g. `encode`/`decode`). |
+| **Small functions vs. deep modules** | Extract a helper when it has a self-contained name and a simpler signature than its body. Keep a linear 25–60 line flow together when splitting would pass 4+ locals between conjoined single-use helpers; never extract a 2–3 line single-use helper whose name restates its body. |
+| **SRP vs. cohesion** | Split on *Divergent Change* (different actors/stakeholders, disjoint state clusters); keep together when operations share one hidden representation (e.g. `encode`/`decode`). |
 | **OCP / DIP vs. YAGNI** | Introduce an interface upfront at volatile I/O or third-party boundaries, or when 2+ concrete implementations already exist. Use concrete types directly for single-implementation internal domain classes. |
 | **Design patterns vs. KISS** | Start with the language's simplest primitive (first-class function, discriminated union/`enum`, plain struct/module). Escalate to a named pattern only when its structural forces are actually present. |
-| **Immutability vs. performance** | Default to immutable across module boundaries. Use *localized mutation* inside a function for $O(n)$ collection building or measured hot loops, returning an immutable result. |
+| **Immutability vs. performance** | Default to immutable across module boundaries. Use *localized mutation* inside a function or builder for $O(n)$ collection building or measured hot loops, returning an immutable result. |
 | **Existing conventions vs. textbook ideal** | Follow the repository's established conventions in local edits; apply stricter ideals at new module boundaries or when refactoring explicitly. |
 
 ## Self-check before finishing
 
-Every item must pass before reporting the task complete:
+Re-read the full diff (`git diff` or equivalent) and answer each question. Fix every "no" before reporting the task complete.
 
-1. **Codebase fit**: New code matches the repository's naming, layout, error handling, and idiom conventions, and reuses existing helpers, types, and terms instead of duplicating them.
-2. **Clean, on-task diff**: Re-read the full diff line by line. It contains only task-required changes, with no debug output, unused symbols, unreported stubs, history-narrating comments, or unjustified checker suppressions.
-3. **No speculative abstraction**: Every new interface, wrapper, or pattern is backed by a real I/O boundary or 2+ concrete implementations—no 1:1 `IFoo`/`FooImpl` pass-throughs or flag-driven "DRY" helpers.
-4. **Clean boundaries**: State invariants are enforced at construction/boundaries; domain logic is free of raw external SDK types and ambient mutable globals.
-5. **Honest errors**: Every error path either handles recovery meaningfully or propagates with domain context; no swallowed exceptions or silent `null` fallbacks hiding bugs.
-6. **Readable structure**: Functions and modules are cohesive and deep; comments explain *why* and contracts rather than restating syntax.
-7. **Verified**: Relevant tests, type-checks, and linters ran and passed (or any inability to run them is stated explicitly).
+1. **Fit**: Does every new name, file location, error path, and idiom match its neighbors—and did I reuse existing helpers, types, and terms rather than adding parallel ones?
+2. **On task**: Is every changed line required by the task, with no debug output, unused symbols, unreported stubs, history-narrating comments, or unjustified checker suppressions?
+3. **Earned abstractions**: Does each new interface, wrapper, layer, or pattern sit at a real I/O boundary or serve 2+ concrete implementations, with an interface simpler than its body?
+4. **Boundaries**: Is untrusted input parsed once into domain types where it enters, and is domain logic free of raw SDK types and ambient mutable state?
+5. **Errors**: Does every error path either recover meaningfully or propagate with operation context and the original cause?
+6. **Readability**: Can each new function be understood without reading its callees—flat control flow, domain names, parameters within the threshold—and are affected comments updated?
+7. **Verified**: Did the relevant tests, type-checks, and linters run and pass? If any could not run, does the report say so explicitly?

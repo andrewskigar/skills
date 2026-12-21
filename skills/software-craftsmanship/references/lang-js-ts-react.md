@@ -9,7 +9,7 @@ Apply these idioms alongside `SKILL.md` when writing or reviewing JavaScript, Ty
 - **Leverage structural interfaces at consumer boundaries.** Define narrow `interface` / `type` contracts where they are consumed; avoid speculative 1:1 `IFoo`/`FooImpl` pairs.
 - **Default to immutability across boundaries:** use `readonly` properties, `ReadonlyArray<T>` / `ReadonlyMap<K, V>`, `as const`, and non-mutating transforms (`.map`, `.filter`, `toSorted`). Because JS has no value equality (`{ a: 1 } === { a: 1 }` is `false`), add explicit `.equals()` on Value Objects or use TS **branded types** (`type UserId = string & { readonly __brand: 'UserId' }`) for lightweight domain primitives.
 - **Avoid module-level mutable `let` singletons** (ES modules are singletons—mutable top-level state creates hidden common coupling and breaks tests).
-- **Use options objects with defaults** (`function connect({ host, timeoutMs = 5000 }: ConnectOptions)`) when a function has 3+ parameters or optional flags.
+- **Use options objects with defaults** (`function connect({ host, timeoutMs = 5000 }: ConnectOptions)`) when a function exceeds the `SKILL.md` parameter threshold (more than 3 parameters, or any optional flag).
 - **Preserve error causes and reject/throw `Error` instances:** always pass `{ cause: err }` when wrapping errors; never throw raw strings or swallow rejected promises. Avoid using `new Proxy()` for routine indirection where an explicit typed wrapper is clearer.
 - **Scope transactions explicitly:** prefer callback-scoped transactions (`db.transaction(async (tx) => ...)`) passed to repositories over ambient global state.
 

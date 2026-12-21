@@ -10,7 +10,7 @@ Apply these idioms alongside `SKILL.md` when writing or reviewing Go.
 
 ## Constructors, options & value objects
 - **Use factory functions `NewX(...) (*X, error)` or `NewX(...) (X, error)`** when invariants must be enforced or zero values are invalid; otherwise make the zero value useful.
-- **Use config structs or functional options** (`WithTimeout(d)`) when a constructor has 3+ optional settings instead of a GoF Builder class.
+- **Use config structs or functional options** (`WithTimeout(d)`) when a constructor exceeds the `SKILL.md` parameter threshold (more than 3 parameters, or any optional setting) instead of a GoF Builder class.
 - **Use value-receiver structs with unexported fields** for small immutable Value Objects; comparable structs automatically support `==` and map keys. Watch for aliasing of reference fields (slices, maps, pointers)—copy defensively at boundaries when immutability matters.
 
 ## Errors, context & transactions

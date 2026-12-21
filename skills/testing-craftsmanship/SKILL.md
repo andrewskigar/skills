@@ -1,9 +1,9 @@
 ---
 name: testing-craftsmanship
-description: Behavior-first testing discipline, test doubles, deterministic seams, and test-suite maintainability. Use when writing unit or integration tests, fixing flaky tests, adding characterization tests before refactoring, practicing TDD, or reviewing test code across PHP, JavaScript/TypeScript/React, Go, Python, or Rust.
+description: Behavior-first testing discipline, test doubles, deterministic seams, and test-suite maintainability in any language. Use when writing unit or integration tests, fixing flaky tests, adding characterization tests before refactoring, practicing TDD, or reviewing test code; includes idiom references for PHP, JavaScript/TypeScript/React, Go, Python, and Rust.
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   compatibility: "Agent Skills spec (Claude Code, Antigravity, Pi, Codex)"
 ---
 
@@ -21,7 +21,7 @@ Behavior-first testing discipline for producing fast, deterministic, refactoring
    - *Flaky test*: reproduce the failure (repeat runs, randomized order, parallel mode), identify the nondeterminism source (time, randomness, ordering, shared state, network, concurrency), and fix the seam—never by raising timeouts or adding sleeps or retries.
 3. **Load references for the current branch.**
    - Choosing between real implementations, fakes, stubs, spies, and mocks, or writing a fake → read [`references/test-doubles.md`](references/test-doubles.md).
-   - Writing tests in a specific language or framework → read [`references/test-lang-idioms.md`](references/test-lang-idioms.md).
+   - Writing tests in a specific language or framework → read [`references/test-lang-idioms.md`](references/test-lang-idioms.md) (for other languages, follow the repository's test harness and official language testing guide).
    - Reviewing or refactoring existing test code → read [`references/test-smells.md`](references/test-smells.md).
 4. **Write clear, self-contained tests.** Structure each test in **Arrange → Act → Assert** with a name describing the scenario and expected outcome.
 5. **Run and verify.** Execute the test suite and confirm every new test fails when the behavior it protects is broken (for bug fixes and TDD, observe *red* before *green*). Answer every question in **Self-check** before finishing.

@@ -1,9 +1,9 @@
 ---
 name: software-craftsmanship
-description: Software engineering principles, architectural integrity, and language idioms for writing clean, consistent code. Use when writing new features, designing modules, refactoring existing code, choosing design patterns, or reviewing code quality in PHP, JavaScript/TypeScript/React, Go, Python, or Rust.
+description: Software engineering principles, architectural integrity, and idioms for writing clean, maintainable code in any language. Use when writing new features, designing modules, refactoring existing code, choosing design patterns, or reviewing code quality; includes dedicated idiom references for PHP, JavaScript/TypeScript/React, Go, Python, and Rust.
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   compatibility: "Agent Skills spec (Claude Code, Antigravity, Pi, Codex)"
 ---
 
@@ -18,6 +18,8 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
    - Designing module boundaries, coupling/cohesion, SOLID, or Law of Demeter → read [`references/architecture.md`](references/architecture.md).
    - Structuring packages/components, Hexagonal Ports & Adapters, or resolving circular dependencies → read [`references/components-and-boundaries.md`](references/components-and-boundaries.md).
    - Writing async/concurrent code, network I/O, retries, transactions, or resource lifecycles → read [`references/concurrency-and-reliability.md`](references/concurrency-and-reliability.md).
+   - Handling untrusted input, auth/authz, SQL/shell/HTML sinks, secrets, file paths, or outbound URLs → read [`references/security-baseline.md`](references/security-baseline.md).
+   - Adding logging/telemetry, querying databases in loops, or handling growing collections/list endpoints → read [`references/observability-and-performance.md`](references/observability-and-performance.md).
    - Changing public APIs, serialized payloads, or DB schemas in an existing system → read [`references/evolution-and-compatibility.md`](references/evolution-and-compatibility.md).
    - Choosing, introducing, or removing a design pattern → read [`references/patterns.md`](references/patterns.md).
    - Refactoring existing code, diagnosing smells, or performing a code review → read [`references/smells-and-refactoring.md`](references/smells-and-refactoring.md).
@@ -27,6 +29,7 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
      - Go → [`references/lang-go.md`](references/lang-go.md)
      - Python → [`references/lang-python.md`](references/lang-python.md)
      - Rust → [`references/lang-rust.md`](references/lang-rust.md)
+     - Other languages → apply the language-neutral rules below and follow the repository's conventions and the language's official style guide.
 3. **Design boundaries and contracts.** Apply the core heuristics and conflict tie-breakers below so complexity stays hidden behind *deep modules* with clear ownership.
 4. **Implement in small, verifiable steps.** Keep structural refactoring and behavioral changes in separate steps (*Two Hats*), verifying with the project's tests and linters after each step. When writing or changing tests—including characterization tests before a refactor—apply the `testing-craftsmanship` skill.
 5. **Run the self-check gate.** Answer every question in **Self-check before finishing** against the full diff before reporting done.
@@ -94,6 +97,7 @@ Principles pull in opposite directions. Resolve recurring tensions with these de
 | **Design patterns vs. KISS** | Start with the language's simplest primitive (first-class function, discriminated union/`enum`, plain struct/module). Escalate to a named pattern only when its structural forces are actually present. |
 | **Immutability vs. performance** | Default to immutable across module boundaries. Use *localized mutation* inside a function or builder for $O(n)$ collection building or measured hot loops, returning an immutable result. |
 | **Existing conventions vs. textbook ideal** | Follow the repository's established conventions in local edits; apply stricter ideals at new module boundaries or when refactoring explicitly. |
+| **Rigor vs. context** | Calibrate architectural depth to the code's lifespan: throwaway scripts, spikes, and one-off tooling get naming, error-handling, and readability rules without boundary abstractions or DI wiring; long-lived services and shared libraries get full boundary discipline. |
 
 ## Self-check before finishing
 
@@ -102,7 +106,7 @@ Re-read the full diff (`git diff` or equivalent) and answer each question. Fix e
 1. **Fit**: Does every new name, file location, error path, and idiom match its neighbors—and did I reuse existing helpers, types, and terms rather than adding parallel ones?
 2. **On task**: Is every changed line required by the task, with no debug output, unused symbols, unreported stubs, history-narrating comments, or unjustified checker suppressions?
 3. **Earned abstractions**: Does each new interface, wrapper, layer, or pattern sit at a real I/O boundary or serve 2+ concrete implementations, with an interface simpler than its body?
-4. **Boundaries**: Is untrusted input parsed once into domain types where it enters, and is domain logic free of raw SDK types and ambient mutable state?
+4. **Boundaries & security**: Is untrusted input parsed once into domain types where it enters, are queries/commands/HTML parameterized, are authz checks enforced, and is domain logic free of raw SDK types and ambient mutable state?
 5. **Errors**: Does every error path either recover meaningfully or propagate with operation context and the original cause?
 6. **Readability**: Can each new function be understood without reading its callees—flat control flow, domain names, parameters within the threshold—and are affected comments updated?
 7. **Verified**: Did the relevant tests, type-checks, and linters run and pass? If any could not run, does the report say so explicitly?

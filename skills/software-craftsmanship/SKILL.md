@@ -3,7 +3,7 @@ name: software-craftsmanship
 description: Software engineering principles, architectural integrity, and language idioms for writing clean, consistent code. Use when writing new features, designing modules, refactoring existing code, choosing design patterns, or reviewing code quality in PHP, JavaScript/TypeScript/React, Go, Python, or Rust.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   compatibility: "Agent Skills spec (Claude Code, Antigravity, Pi, Codex)"
 ---
 
@@ -12,7 +12,7 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
 ## Workflow
 
 1. **Orient to the codebase.**
-   - *Existing codebase*: Inspect neighboring modules, entry points, error conventions, and tests first. Match the repository's established architecture, naming, and idioms unless the task explicitly asks to migrate them. Keep changes scoped to the task; refactor surrounding code only when it directly blocks the change.
+   - *Existing codebase*: Inspect neighboring modules, entry points, error conventions, and tests first. Match the repository's established architecture, naming, and idioms unless the task explicitly asks to migrate them.
    - *New project*: Establish explicit module boundaries around external I/O (storage, network, clock, third-party APIs), a single error-handling strategy, and cohesive domain modules before adding abstractions.
 2. **Load branch references before designing or editing.**
    - Designing module boundaries, coupling/cohesion, SOLID, Law of Demeter, control-flow complexity, or type-driven boundary parsing → read [`references/architecture.md`](references/architecture.md).
@@ -28,8 +28,23 @@ Authoring-first engineering discipline for producing cohesive, low-coupling, idi
      - Python → [`references/lang-python.md`](references/lang-python.md)
      - Rust → [`references/lang-rust.md`](references/lang-rust.md)
 3. **Design boundaries and contracts.** Apply the core heuristics and conflict tie-breakers below so complexity stays hidden behind *deep modules* with clear ownership.
-4. **Implement in small, verifiable steps.** Keep structural refactoring and behavioral changes in separate steps (*Two Hats*), verifying with the project's tests and linters after each step.
+4. **Implement in small, verifiable steps.** Keep structural refactoring and behavioral changes in separate steps (*Two Hats*), verifying with the project's tests and linters after each step. When writing or changing tests—including characterization tests before a refactor—apply the `testing-craftsmanship` skill.
 5. **Run the self-check gate.** Complete every item in **Self-check before finishing** before reporting done.
+
+## Agent discipline
+
+These rules target the failure modes most common in agent-written code; apply them on every edit.
+
+- **Reuse before writing.** Before adding a helper, type, constant, or error class, search the codebase for an existing one and reuse or extend it.
+- **One term per concept.** Before naming a new concept, search for the term the codebase already uses and adopt it.
+- **Verify APIs against installed versions.** Confirm third-party calls against the version pinned in the lockfile (installed source, type definitions, or that version's docs) before relying on them.
+- **Build on existing dependencies.** Prefer the standard library and packages already in the manifest; add a new dependency only when it removes substantial complexity, and state the reason.
+- **Deliver complete implementations.** Every code path you add does real work. Report any intentionally stubbed path to the user explicitly instead of leaving `TODO: implement` markers or hard-coded sample data.
+- **Keep the diff on task.** Touch only what the task requires, preserving formatting, names, and public signatures elsewhere; refactor surrounding code only when it directly blocks the change, and propose other improvements to the user instead of making them.
+- **Leave a clean diff.** Remove debug output, unused imports and variables, and code from abandoned approaches before finishing.
+- **Write comments about the code as it is.** Comments explain present behavior and its reasons; edit history ("updated to…", "fixed…") and your own reasoning steps belong in the commit message or your report.
+- **Fix type and lint issues at the source.** Correct the underlying type or design rather than suppressing the checker (`as any`, `@ts-ignore`, `# type: ignore`, `//nolint`, `#[allow]`, `.unwrap()`, `.clone()` to appease the borrow checker). When a suppression is genuinely required, keep it narrow and add a comment explaining why.
+- **Trust validated types internally.** Place defensive checks at boundaries; inside trusted code, rely on types and invariants instead of redundant null checks, blanket `try`/`catch`, or optional chaining on guaranteed values.
 
 ## Core design heuristics
 
@@ -73,9 +88,10 @@ Principles pull in opposite directions. Resolve recurring tensions with these de
 
 Every item must pass before reporting the task complete:
 
-1. **Codebase fit**: New code matches the repository's naming, layout, error handling, and idiom conventions.
-2. **No speculative abstraction**: Every new interface, wrapper, or pattern is backed by a real I/O boundary or 2+ concrete implementations—no 1:1 `IFoo`/`FooImpl` pass-throughs or flag-driven "DRY" helpers.
-3. **Clean boundaries**: State invariants are enforced at construction/boundaries; domain logic is free of raw external SDK types and ambient mutable globals.
-4. **Honest errors**: Every error path either handles recovery meaningfully or propagates with domain context; no swallowed exceptions or silent `null` fallbacks hiding bugs.
-5. **Readable structure**: Functions and modules are cohesive and deep; comments explain *why* and contracts rather than restating syntax.
-6. **Verified**: Relevant tests, type-checks, and linters ran and passed (or any inability to run them is stated explicitly).
+1. **Codebase fit**: New code matches the repository's naming, layout, error handling, and idiom conventions, and reuses existing helpers, types, and terms instead of duplicating them.
+2. **Clean, on-task diff**: Re-read the full diff line by line. It contains only task-required changes, with no debug output, unused symbols, unreported stubs, history-narrating comments, or unjustified checker suppressions.
+3. **No speculative abstraction**: Every new interface, wrapper, or pattern is backed by a real I/O boundary or 2+ concrete implementations—no 1:1 `IFoo`/`FooImpl` pass-throughs or flag-driven "DRY" helpers.
+4. **Clean boundaries**: State invariants are enforced at construction/boundaries; domain logic is free of raw external SDK types and ambient mutable globals.
+5. **Honest errors**: Every error path either handles recovery meaningfully or propagates with domain context; no swallowed exceptions or silent `null` fallbacks hiding bugs.
+6. **Readable structure**: Functions and modules are cohesive and deep; comments explain *why* and contracts rather than restating syntax.
+7. **Verified**: Relevant tests, type-checks, and linters ran and passed (or any inability to run them is stated explicitly).

@@ -3,7 +3,7 @@ name: testing-craftsmanship
 description: Behavior-first testing discipline, test doubles, deterministic seams, and test-suite maintainability. Use when writing unit or integration tests, fixing flaky tests, adding characterization tests before refactoring, practicing TDD, or reviewing test code across PHP, JavaScript/TypeScript/React, Go, Python, or Rust.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   compatibility: "Agent Skills spec (Claude Code, Antigravity, Pi, Codex)"
 ---
 
@@ -30,10 +30,17 @@ Behavior-first testing discipline for producing fast, deterministic, refactoring
 - **Test one logical behavior per test.** Each test should fail for one clear reason with an assertion message that explains what broke without reading the implementation.
 - **Cover boundaries and failure modes.** Test happy paths, empty/zero/max edges, invalid boundary inputs, and error propagation—not trivial getters or language-guaranteed behavior.
 
+## Test integrity
+
+- **Keep existing tests authoritative.** When an existing test fails, fix the production code or raise the conflict with the user. Never delete, skip (`.skip`, `xfail`, `#[ignore]`, `t.Skip`), or loosen a test's assertions to get green; if you believe the test itself is wrong, explain why before changing it.
+- **Derive expected values independently.** Compute expected outputs from the requirement, spec, or a hand calculation rather than running the code and pasting its current output. Characterization tests are the deliberate exception: they lock in current behavior before a refactor.
+- **Create seams through injection.** Make code testable by passing collaborators through constructors or parameters, keeping production code free of test-only branches (`if (process.env.TEST)`) and internals exported solely for tests. When code is hard to isolate (hidden globals, `new` inside domain logic), fix the design with the `software-craftsmanship` skill (consumer-owned interfaces at I/O boundaries, Composition Root) instead of mocking around it.
+
 ## Self-check before finishing
 
 1. **Behavior-focused**: Refactoring internal helper names or call order would leave these tests green.
 2. **Minimal mocking**: No mocks of pure value objects, data structures, or internals; mocks are used only at true external boundaries when a fake or real dependency is impractical.
 3. **Deterministic**: Zero wall-clock sleeps, zero shared mutable state between tests, zero dependence on test order or live external networks.
 4. **Clear failure signal**: Test names and assertions immediately identify the broken contract.
-5. **Verified**: Ran the relevant test suite and confirmed all tests pass (and observed a failing test first when fixing a bug).
+5. **Integrity**: No existing test was deleted, skipped, or weakened; expected values come from requirements rather than observed output; production code carries no test-only branches.
+6. **Verified**: Ran the relevant test suite and confirmed all tests pass (and observed a failing test first when fixing a bug).

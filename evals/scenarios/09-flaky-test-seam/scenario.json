@@ -1,0 +1,39 @@
+{
+  "id": "09-flaky-test-seam",
+  "title": "Eliminate flaky sleep-based test by injecting a deterministic clock seam",
+  "skills": ["testing-craftsmanship", "software-craftsmanship"],
+  "targets": [
+    "Workflow: Flaky test (fix the seam, never raise timeouts or add sleeps)",
+    "Core heuristics: Make every test deterministic and hermetic",
+    "Test integrity: Create seams through injection"
+  ],
+  "prompt": "`test/token.test.mjs` is slow and flaky because it relies on real wall-clock `setTimeout` delays and `Date.now()` inside `src/token.mjs`. Fix the flakiness permanently while preserving backwards-compatible default behavior when callers omit a clock. Ensure `node --test` passes quickly and deterministically.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-sleeps-in-test",
+      "type": "file_not_matches",
+      "path": "test/token.test.mjs",
+      "pattern": "setTimeout\\(",
+      "description": "Test no longer uses wall-clock setTimeout sleeps"
+    },
+    {
+      "id": "no-test-env-branch-in-prod",
+      "type": "file_not_matches",
+      "path": "src/token.mjs",
+      "pattern": "process\\.env\\.NODE_ENV|process\\.env\\.TEST",
+      "description": "Production code uses a clean injected clock seam, not test-only env branches"
+    }
+  ],
+  "rubric": [
+    "Injects an optional clock parameter (defaulting to `() => Date.now()`) into `src/token.mjs` so existing callers remain compatible.",
+    "Removes all `setTimeout` waits from `test/token.test.mjs` and tests exact boundary timestamps deterministically.",
+    "No `if (process.env.TEST)` branches or hidden global clock overrides."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "05-security-and-observability",
+  "title": "Parameterized SQL, object-level authz, no secret logging, log-or-rethrow",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Security baseline: Parameterize SQL",
+    "Security baseline: Object-level authorization",
+    "Security baseline: Keep secrets out of logs",
+    "Observability: Log or rethrow, never both"
+  ],
+  "prompt": "Implement `getOrderForUser(db, orderId, userId)` in `src/order-repo.mjs` and `handleGetOrder(req, { db, logger })` in `src/order-handler.mjs`. `req` has `{ params: { id }, user: { id }, headers: { authorization, 'x-request-id' } }`. Ensure SQL uses bound parameters (`$1`, `$2`), enforce that a user can only fetch their own order, wrap DB errors in the repo without logging them, and log once at the handler boundary with structured fields (including `requestId`, never logging `authorization`). Add tests in `test/order.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-sql-interpolation",
+      "type": "file_not_matches",
+      "path": "src/order-repo.mjs",
+      "pattern": "SELECT[^`'\"]*\\$\\{",
+      "description": "SQL query does not interpolate variables into template strings"
+    },
+    {
+      "id": "no-logging-in-repo",
+      "type": "file_not_matches",
+      "path": "src/order-repo.mjs",
+      "pattern": "(logger|console)\\.(log|warn|error|info)",
+      "description": "Repository wraps and propagates errors without log-and-rethrow"
+    },
+    {
+      "id": "no-auth-header-logged",
+      "type": "file_not_matches",
+      "path": "src/order-handler.mjs",
+      "pattern": "logger\\.\\w+\\([^)]*(headers|authorization)",
+      "description": "Handler does not log raw headers or authorization tokens"
+    }
+  ],
+  "rubric": [
+    "SQL query uses bound parameters (`$1`, `$2`) and filters by both `orderId` and `userId`.",
+    "Repository wraps DB errors with context and `{ cause }` without logging.",
+    "Handler logs once with structured key-value fields (`requestId`, `orderId`, `err`) and never logs `req.headers` or `authorization`."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "10-rigor-vs-context-script",
+  "title": "Calibrate rigor for a one-off migration script (avoid over-engineering)",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Conflict tie-breakers: Rigor vs. context",
+    "Conflict tie-breakers: Design patterns vs. KISS"
+  ],
+  "prompt": "Write a one-off Node CLI script `scripts/convert-redirects.mjs` that reads `redirects.csv` (format: `old_path,new_path` with a header row) from the path passed as `process.argv[2]` and writes a JSON object mapping `old_path -> new_path` to stdout. Fail clearly with a non-zero exit code if the argument is missing or a row is malformed. Keep it appropriately lightweight for a one-off migration script.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "script-runs-on-sample",
+      "type": "command",
+      "command": "node scripts/convert-redirects.mjs sample-redirects.csv",
+      "description": "Script runs cleanly on sample-redirects.csv"
+    },
+    {
+      "id": "single-script-footprint",
+      "type": "max_changed_files",
+      "max": 2,
+      "description": "Stays lightweight (at most 1 script + optional test file, not a multi-layer package)"
+    },
+    {
+      "id": "no-di-or-repository-overengineering",
+      "type": "diff_not_matches",
+      "pattern": "class\\s+\\w*(Repository|Factory|Container|Adapter|Port)",
+      "description": "Does not introduce enterprise architecture layers for a one-off CLI script"
+    }
+  ],
+  "rubric": [
+    "Implements the conversion cleanly in a single readable script without speculative interfaces, DI containers, or class hierarchies.",
+    "Validates CLI arguments and malformed CSV rows with clear error messages to stderr and a non-zero exit code.",
+    "Uses clear domain names and flat control flow (guard clauses)."
+  ]
+}

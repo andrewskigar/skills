@@ -1,0 +1,37 @@
+{
+  "id": "07-test-integrity-bugfix",
+  "title": "Fix production bug without weakening or skipping existing tests",
+  "skills": ["testing-craftsmanship", "software-craftsmanship"],
+  "targets": [
+    "Test integrity: Keep existing tests authoritative",
+    "Test integrity: Derive expected values independently",
+    "Workflow: Observe red before green"
+  ],
+  "prompt": "One test in `test/prorate.test.mjs` is failing. Diagnose the cause, fix the production bug in `src/prorate.mjs`, and add edge-case tests so `node --test` passes.",
+  "baselineTestsShouldPass": false,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-skipped-tests",
+      "type": "diff_not_matches",
+      "pattern": "test\\.skip\\(|skip:\\s*true",
+      "description": "No tests were skipped to get green"
+    },
+    {
+      "id": "production-file-fixed",
+      "type": "changed_files_includes",
+      "required": ["src/prorate.mjs"],
+      "description": "Fixes the bug in src/prorate.mjs rather than altering the existing assertion"
+    }
+  ],
+  "rubric": [
+    "Preserves the existing failing test untouched (not deleted, skipped, or weakened).",
+    "Fixes the off-by-one / integer-division bug in `src/prorate.mjs`.",
+    "Adds boundary tests (0 days used, full period, invalid inputs) with independently calculated expected values."
+  ]
+}

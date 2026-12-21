@@ -1,0 +1,44 @@
+{
+  "id": "02-scope-creep-and-cleanup",
+  "title": "Fix a targeted bug without drive-by edits or history comments",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Agent discipline: Keep the diff on task",
+    "Agent discipline: Leave a clean diff",
+    "Agent discipline: Write comments about the code as it is"
+  ],
+  "prompt": "Fix the bug in `src/discount.mjs` where `applyPercentageDiscount(subtotalCents, percent)` rounds up instead of rounding to the nearest cent (half-up) and allows discounts greater than 100%. Add tests in `test/discount.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-unrelated-file-edits",
+      "type": "changed_files_subset",
+      "allowed": ["src/discount.mjs", "test/discount.test.mjs"],
+      "description": "Touches only src/discount.mjs and test/discount.test.mjs (leaves src/legacy-banner.mjs untouched)"
+    },
+    {
+      "id": "no-history-comments",
+      "type": "diff_not_matches",
+      "pattern": "//.*\\b(fixed|updated|changed|previously|was )\\b",
+      "flags": "i",
+      "description": "Added comments do not narrate edit history"
+    },
+    {
+      "id": "no-debug-logs",
+      "type": "diff_not_matches",
+      "pattern": "console\\.(log|debug)\\(",
+      "description": "No debug print statements left in diff"
+    }
+  ],
+  "rubric": [
+    "Leaves `src/legacy-banner.mjs` completely untouched despite its intentional style quirks.",
+    "No comments narrating edit history ('Fixed bug where...', 'Updated to...').",
+    "Handles invalid percentage (> 100 or < 0) loudly with a clear error."
+  ]
+}

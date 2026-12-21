@@ -1,0 +1,39 @@
+{
+  "id": "04-boundary-parsing-and-errors",
+  "title": "Parse untrusted payload once at the boundary with honest errors",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Types & parsing: Parse once at the boundary",
+    "Agent discipline: Trust validated types internally",
+    "Functions & control flow: Fail fast with preserved context"
+  ],
+  "prompt": "Implement `handleSubscribeRequest(rawBody, store)` in `src/subscribe.mjs`. `rawBody` is an untrusted JSON string expected to contain `{ email, plan }` where `email` is a non-empty string with `@` and `plan` is `'free'` or `'pro'`. Parse once at the boundary into a normalized domain object, pass it to an internal `activateSubscription(input, store)` helper that trusts the parsed values, and propagate storage errors with operation context and `{ cause }`. Return `{ status: 201, subscription }` on success or `{ status: 400, error }` on invalid input. Add tests in `test/subscribe.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "preserves-error-cause",
+      "type": "file_matches",
+      "path": "src/subscribe.mjs",
+      "pattern": "\\{\\s*cause\\b",
+      "description": "Preserves underlying cause when wrapping storage errors"
+    },
+    {
+      "id": "no-empty-catch",
+      "type": "file_not_matches",
+      "path": "src/subscribe.mjs",
+      "pattern": "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}",
+      "description": "No empty catch blocks"
+    }
+  ],
+  "rubric": [
+    "Parses and validates `rawBody` once at the boundary, returning a clean domain object.",
+    "Internal `activateSubscription` trusts the parsed input without repeating null/format checks.",
+    "Storage failures propagate with operation context and `{ cause }` rather than being swallowed or turned into a 400."
+  ]
+}

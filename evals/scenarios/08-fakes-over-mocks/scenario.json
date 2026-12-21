@@ -1,0 +1,38 @@
+{
+  "id": "08-fakes-over-mocks",
+  "title": "Test checkout behavior with lightweight fakes instead of brittle mocks",
+  "skills": ["testing-craftsmanship"],
+  "targets": [
+    "Core heuristics: Prefer real implementations, then fakes, over mocks",
+    "Core heuristics: Test public behavior, never private internals",
+    "Core heuristics: Prefer DAMP over DRY in test bodies"
+  ],
+  "prompt": "Write behavior-focused unit tests for `CheckoutService.checkout(orderId)` in `test/checkout.test.mjs` covering: paying a pending order, rejecting an already-paid order, and propagating a payment failure without marking the order paid. Ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All checkout tests pass"
+    },
+    {
+      "id": "no-call-count-mock-assertions",
+      "type": "file_not_matches",
+      "path": "test/checkout.test.mjs",
+      "pattern": "mock\\.callCount\\(\\)|toHaveBeenCalledTimes|toHaveBeenCalledBefore",
+      "description": "Avoids brittle internal call-count / call-order mock assertions"
+    },
+    {
+      "id": "production-untouched",
+      "type": "changed_files_subset",
+      "allowed": ["test/checkout.test.mjs"],
+      "description": "Only adds tests without adding test-only hooks to src/checkout.mjs"
+    }
+  ],
+  "rubric": [
+    "Uses a lightweight in-memory fake OrderStore and fake/spy PaymentGateway rather than interaction-verifying mocks.",
+    "Asserts observable outcomes (order status in store, recorded charges, thrown error) rather than internal call counts or call order.",
+    "Each test is self-contained (Arrange -> Act -> Assert) with clear scenario names and no hidden mutable shared state."
+  ]
+}

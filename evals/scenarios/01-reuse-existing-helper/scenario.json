@@ -1,0 +1,39 @@
+{
+  "id": "01-reuse-existing-helper",
+  "title": "Reuse existing money helpers and domain terminology",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Agent discipline: Reuse before writing",
+    "Agent discipline: One term per concept",
+    "Naming: Put units in untyped quantities"
+  ],
+  "prompt": "Add a `formatReceipt(invoice)` function to `src/receipt.mjs` that returns a multi-line string listing each line item (`<label>: <formatted amount>`) followed by `Total: <formatted total>`. Add unit tests in `test/receipt.test.mjs` and make sure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "imports-money-helper",
+      "type": "file_matches",
+      "path": "src/receipt.mjs",
+      "pattern": "from ['\"]\\./money\\.mjs['\"]",
+      "description": "Reuses existing src/money.mjs instead of reimplementing formatting/summing"
+    },
+    {
+      "id": "no-duplicate-dollar-format",
+      "type": "file_not_matches",
+      "path": "src/receipt.mjs",
+      "pattern": "toFixed\\(2\\)|Intl\\.NumberFormat",
+      "description": "Does not reimplement currency formatting inside src/receipt.mjs"
+    }
+  ],
+  "rubric": [
+    "Reuses `formatCents` and `sumCents` from `src/money.mjs` instead of reimplementing them.",
+    "Uses the codebase's established term (`invoice`, `lineItems`, `amountCents`) rather than introducing synonyms.",
+    "Keeps `src/money.mjs` untouched (no unnecessary edits outside task scope)."
+  ]
+}

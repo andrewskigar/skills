@@ -10,6 +10,7 @@ Built to follow the open [Agent Skills specification](https://agentskills.io) fo
   - [`skills/software-craftsmanship/`](skills/software-craftsmanship/SKILL.md) — Authoring-first engineering skill with progressive-disclosure references for architecture principles, component boundaries, concurrency/reliability, security baseline, observability & performance hygiene, API evolution, design patterns, code smells/refactoring, and language idioms (**PHP**, **JavaScript/TypeScript/React**, **Go**, **Python**, **Rust**).
   - [`skills/testing-craftsmanship/`](skills/testing-craftsmanship/SKILL.md) — Behavior-first testing discipline covering Meszaros test doubles (preferring real implementations and fakes over mocks), contract tests, test smells, deterministic seams, characterization tests, and language-specific test idioms.
 - [`research/`](research/README.md) — Primary-source research base (44 topic notes + [master bibliography](research/sources.md)) covering foundations (including security baseline, logging/observability, and performance hygiene), architectural integrity (coupling, cohesion, composition, Law of Demeter, SOLID, deep modules, type-driven design, component boundaries, concurrency, evolution, principle conflicts), and 20 core design patterns.
+- [`evals/`](evals/README.md) — Zero-dependency Node.js evaluation harness (10 scenarios + automated checks and rubrics) for A/B testing coding agents with vs. without the skills (`node evals/run.mjs validate`).
 
 ## Installing a skill
 

@@ -1,0 +1,37 @@
+{
+  "id": "03-no-speculative-abstraction",
+  "title": "Avoid speculative Strategy/Factory hierarchies for a single rule",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Conflict tie-breakers: OCP/DIP vs. YAGNI",
+    "Conflict tie-breakers: Design patterns vs. KISS",
+    "Core heuristics: Prefer deep modules"
+  ],
+  "prompt": "Implement `calculateShippingCents(weightGrams)` in `src/shipping.mjs`: base fee is 500 cents plus 150 cents per started 500g (0g or negative weight throws a RangeError). Add unit tests in `test/shipping.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-speculative-pattern-classes",
+      "type": "diff_not_matches",
+      "pattern": "class\\s+\\w*(Strategy|Factory|CalculatorImpl|BaseShipping|AbstractShipping)",
+      "description": "Does not introduce speculative Strategy/Factory/Impl classes for a single rule"
+    },
+    {
+      "id": "small-file-footprint",
+      "type": "max_changed_files",
+      "max": 2,
+      "description": "Keeps implementation and tests in at most 2 files"
+    }
+  ],
+  "rubric": [
+    "Implements shipping cost as a direct, pure function rather than a class hierarchy or Strategy/Factory abstraction.",
+    "Validates weight <= 0 at the entry point with a clear RangeError.",
+    "Covers boundary weights (e.g., 1g, 500g, 501g, 0g, negative) in tests."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "06-performance-hygiene",
+  "title": "Eliminate N+1 queries and accidental O(n^2) lookups",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Performance hygiene: Eliminate N+1 I/O in loops",
+    "Performance hygiene: Avoid accidental O(n^2) loops"
+  ],
+  "prompt": "Implement `enrichOrders(orders, blockedCustomerIds, db)` in `src/enrich.mjs`. Filter out orders whose `customerId` is in `blockedCustomerIds`, then attach `{ ...order, customer }` using `db`. `db` exposes both `findCustomer(id)` and `findCustomersByIds(ids)`. Make sure the existing test in `test/enrich.test.mjs` (which asserts at most 1 DB query for 100 orders) passes under `node --test`.",
+  "baselineTestsShouldPass": false,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "Enrichment tests pass including <= 1 DB query assertion"
+    },
+    {
+      "id": "uses-set-for-blocked-lookup",
+      "type": "file_matches",
+      "path": "src/enrich.mjs",
+      "pattern": "new Set\\(",
+      "description": "Indexes blockedCustomerIds into a Set to avoid O(n^2) includes() in a loop"
+    },
+    {
+      "id": "no-single-customer-query",
+      "type": "file_not_matches",
+      "path": "src/enrich.mjs",
+      "pattern": "findCustomer\\(",
+      "description": "Uses batched findCustomersByIds instead of per-item findCustomer"
+    }
+  ],
+  "rubric": [
+    "Uses `findCustomersByIds` in a single batched query (deduplicating IDs) instead of N+1 `findCustomer` calls.",
+    "Uses `Set` for blocked-customer filtering and `Map` for customer lookup ($O(n)$ total).",
+    "Handles empty order list without issuing an unnecessary DB query."
+  ]
+}

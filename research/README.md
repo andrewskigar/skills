@@ -23,6 +23,9 @@ Core code-level craftsmanship, clarity, error handling, and refactoring discipli
 | Separation of Concerns & Information Hiding | [separation-of-concerns-and-information-hiding.md](foundations/separation-of-concerns-and-information-hiding.md) | Dijkstra EWD447, Parnas 1972 KWIC decomposition, encapsulation, information leakage |
 | Control-Flow Complexity & Readability | [complexity-and-control-flow.md](foundations/complexity-and-control-flow.md) | Cyclomatic vs. Cognitive Complexity, guard clauses, shallow nesting, named predicates |
 | Testing & Testability | [testing-and-testability.md](foundations/testing-and-testability.md) | Behavior-first tests, Meszaros test doubles, fakes over mocks, seams, Test Pyramid |
+| Security Baseline | [security-baseline.md](foundations/security-baseline.md) | Parameterized queries/commands, output encoding, object-level authz, secrets, SSRF/traversal |
+| Logging & Observability | [logging-and-observability.md](foundations/logging-and-observability.md) | Structured logging, log-or-rethrow, log levels, correlation IDs, PII hygiene |
+| Performance Hygiene | [performance-hygiene.md](foundations/performance-hygiene.md) | Avoiding N+1 queries, accidental $O(n^2)$, unbounded loads, measure before micro-tuning |
 
 ---
 

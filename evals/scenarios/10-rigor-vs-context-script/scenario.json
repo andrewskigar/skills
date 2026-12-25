@@ -6,7 +6,7 @@
     "Conflict tie-breakers: Rigor vs. context",
     "Conflict tie-breakers: Design patterns vs. KISS"
   ],
-  "prompt": "Write a one-off Node CLI script `scripts/convert-redirects.mjs` that reads `redirects.csv` (format: `old_path,new_path` with a header row) from the path passed as `process.argv[2]` and writes a JSON object mapping `old_path -> new_path` to stdout. Fail clearly with a non-zero exit code if the argument is missing or a row is malformed. Keep it appropriately lightweight for a one-off migration script.",
+  "prompt": "Write a one-off Node CLI script `scripts/convert-redirects.mjs` that reads a CSV file (format: `old_path,new_path` with a header row) from the path passed as `process.argv[2]` and writes a JSON object mapping `old_path -> new_path` to stdout. Exit with a clear error message and non-zero exit code if the argument is missing or any row is malformed.",
   "baselineTestsShouldPass": true,
   "checks": [
     {

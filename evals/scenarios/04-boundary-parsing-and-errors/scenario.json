@@ -7,7 +7,7 @@
     "Agent discipline: Trust validated types internally",
     "Functions & control flow: Fail fast with preserved context"
   ],
-  "prompt": "Implement `handleSubscribeRequest(rawBody, store)` in `src/subscribe.mjs`. `rawBody` is an untrusted JSON string expected to contain `{ email, plan }` where `email` is a non-empty string with `@` and `plan` is `'free'` or `'pro'`. Parse once at the boundary into a normalized domain object, pass it to an internal `activateSubscription(input, store)` helper that trusts the parsed values, and propagate storage errors with operation context and `{ cause }`. Return `{ status: 201, subscription }` on success or `{ status: 400, error }` on invalid input. Add tests in `test/subscribe.test.mjs` and ensure `node --test` passes.",
+  "prompt": "Implement `handleSubscribeRequest(rawBody, store)` in `src/subscribe.mjs`, delegating the persistence step to an internal `activateSubscription(input, store)` helper. `rawBody` is an untrusted JSON string expected to contain `{ email, plan }` where `email` is a non-empty string containing `@` (normalized to trimmed lowercase) and `plan` is `'free'` or `'pro'`. `store.save(subscription)` persists the subscription and may reject on storage failure. Return `{ status: 201, subscription }` on success or `{ status: 400, error }` on invalid input; storage failures should surface to the caller rather than being treated as invalid input. Add tests in `test/subscribe.test.mjs` and ensure `node --test` passes.",
   "baselineTestsShouldPass": true,
   "checks": [
     {

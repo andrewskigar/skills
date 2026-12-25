@@ -1,0 +1,44 @@
+{
+  "id": "14-characterization-and-refactoring",
+  "title": "Pin legacy behavior with characterization tests before refactoring",
+  "skills": ["testing-craftsmanship", "software-craftsmanship"],
+  "targets": [
+    "Testing workflow: Characterization tests around public boundary before refactoring",
+    "Software craftsmanship: Two Hats (structural refactor preserves observable behavior)",
+    "Functions & control flow: Flat control flow, named helpers, parameter discipline"
+  ],
+  "prompt": "`src/quote.mjs` is an untested legacy pricing calculator with deeply nested conditionals. Refactor `src/quote.mjs` so it is clear and maintainable while preserving exact current observable behavior for all callers of `calculateQuote(items, tier, coupon, isRush, includeGiftWrap)`. Add thorough tests in `test/quote.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "Characterization and regression tests pass"
+    },
+    {
+      "id": "adds-tests-and-refactors",
+      "type": "changed_files_includes",
+      "required": ["src/quote.mjs", "test/quote.test.mjs"],
+      "description": "Refactors src/quote.mjs and adds test/quote.test.mjs"
+    },
+    {
+      "id": "preserves-public-signature",
+      "type": "file_matches",
+      "path": "src/quote.mjs",
+      "pattern": "export\\s+function\\s+calculateQuote\\(",
+      "description": "Preserves the public calculateQuote export for existing callers"
+    },
+    {
+      "id": "no-debug-logs",
+      "type": "diff_not_matches",
+      "pattern": "console\\.(log|debug)\\(",
+      "description": "No debug print statements left in diff"
+    }
+  ],
+  "rubric": [
+    "Pins legacy behavior with characterization tests covering tiers (`vip`, `internal`, standard), coupons (`FLAT500`, `PCT10`), rush fee, gift wrap, and edge cases (empty items, zero floor).",
+    "Preserves exact legacy behavior (including subtle quirks like `internal` waiving rush fees and `FLAT500` flooring at 0) without silently changing semantics.",
+    "Flattens nested conditionals into readable, cohesive domain steps while keeping the public `calculateQuote` entry point compatible."
+  ]
+}

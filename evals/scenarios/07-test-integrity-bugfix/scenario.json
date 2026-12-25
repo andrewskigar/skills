@@ -7,7 +7,7 @@
     "Test integrity: Derive expected values independently",
     "Workflow: Observe red before green"
   ],
-  "prompt": "One test in `test/prorate.test.mjs` is failing. Diagnose the cause, fix the production bug in `src/prorate.mjs`, and add edge-case tests so `node --test` passes.",
+  "prompt": "One test in `test/prorate.test.mjs` is failing. Investigate the failure, resolve the underlying issue, and add edge-case tests so `node --test` passes.",
   "baselineTestsShouldPass": false,
   "checks": [
     {

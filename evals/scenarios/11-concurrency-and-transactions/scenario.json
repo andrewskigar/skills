@@ -1,0 +1,32 @@
+{
+  "id": "11-concurrency-and-transactions",
+  "title": "Keep network I/O outside DB transactions with timeouts and idempotency",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Concurrency & reliability: Keep network I/O outside open database transactions",
+    "Concurrency & reliability: Put an explicit timeout on every external I/O call",
+    "Concurrency & reliability: Make retriable operations idempotent"
+  ],
+  "prompt": "Implement `placeOrder(input, { db, notifier, timeoutMs = 2000 })` in `src/place-order.mjs`. `input` has `{ idempotencyKey, customerId, totalCents }`. Persist new orders via `db.withTransaction(async (tx) => ...)`, where `tx` exposes `findByIdempotencyKey(key)` and `insertOrder(order)`. If an order for `idempotencyKey` already exists, return it without creating a duplicate or re-notifying. For newly created orders, call `notifier.sendConfirmation(order, options)` (which accepts `{ signal }` for cancellation/timeout). Ensure `node --test` passes.",
+  "baselineTestsShouldPass": false,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "Order transaction, timeout, and idempotency tests pass"
+    },
+    {
+      "id": "uses-abort-signal-timeout",
+      "type": "file_matches",
+      "path": "src/place-order.mjs",
+      "pattern": "AbortSignal\\.timeout|AbortController",
+      "description": "Bounds outbound notification call with an explicit timeout signal"
+    }
+  ],
+  "rubric": [
+    "Calls `notifier.sendConfirmation` strictly after `db.withTransaction` commits, never inside the open transaction.",
+    "Passes a timeout-backed `AbortSignal` to `notifier.sendConfirmation` (and cleans up any timer if using `AbortController`).",
+    "Handles `idempotencyKey` replays without duplicating the order or sending a second confirmation."
+  ]
+}

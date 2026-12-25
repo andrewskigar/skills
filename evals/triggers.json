@@ -1,0 +1,119 @@
+[
+  {
+    "id": "trig-01-ts-feature-security",
+    "prompt": "Add a TypeScript Express endpoint PATCH /api/orders/:id that updates order shipping notes for the logged-in user in PostgreSQL.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/lang-js-ts-react.md",
+      "skills/software-craftsmanship/references/security-baseline.md"
+    ],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-02-go-http-concurrency",
+    "prompt": "Write a Go worker pool that fetches customer records over HTTP and persists updates inside a SQL transaction.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/lang-go.md",
+      "skills/software-craftsmanship/references/concurrency-and-reliability.md"
+    ],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-03-python-performance-nplus1",
+    "prompt": "Our Python FastAPI /invoices endpoint gets slow on 500+ rows because it queries customer details inside a loop and logs every item.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/lang-python.md",
+      "skills/software-craftsmanship/references/observability-and-performance.md"
+    ],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-04-php-evolution-schema",
+    "prompt": "We need to rename a serialized webhook field and migrate a non-null column in our PHP billing service without breaking active consumers.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/lang-php.md",
+      "skills/software-craftsmanship/references/evolution-and-compatibility.md"
+    ],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-05-rust-architecture-boundaries",
+    "prompt": "Help me split this monolithic Rust crate into clean domain and adapter modules without circular dependencies.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/lang-rust.md",
+      "skills/software-craftsmanship/references/components-and-boundaries.md"
+    ],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-06-refactor-smells-review",
+    "prompt": "Review this PR diff for structural coupling, code smells, and speculative abstractions before we merge.",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/smells-and-refactoring.md"
+    ],
+    "maxReferences": 3
+  },
+  {
+    "id": "trig-07-design-pattern-choice",
+    "prompt": "Should we use Strategy, State, or a plain discriminated union for our 4-stage checkout flow?",
+    "expectedSkills": ["software-craftsmanship"],
+    "expectedReferences": [
+      "skills/software-craftsmanship/references/patterns.md"
+    ],
+    "maxReferences": 3
+  },
+  {
+    "id": "trig-08-test-fakes-and-contracts",
+    "prompt": "Our checkout tests heavily mock StripeClient and break on every refactor; replace the mocks with an in-memory fake and contract test.",
+    "expectedSkills": ["testing-craftsmanship"],
+    "expectedReferences": [
+      "skills/testing-craftsmanship/references/test-doubles.md"
+    ],
+    "maxReferences": 3
+  },
+  {
+    "id": "trig-09-test-db-authz-isolation",
+    "prompt": "Add integration tests for our PostgreSQL order repository and multi-tenant authorization checks that run safely in parallel.",
+    "expectedSkills": ["testing-craftsmanship"],
+    "expectedReferences": [
+      "skills/testing-craftsmanship/references/integration-and-boundaries.md"
+    ],
+    "maxReferences": 3
+  },
+  {
+    "id": "trig-10-test-flaky-react",
+    "prompt": "Fix our flaky Vitest + React Testing Library test suite that relies on setTimeout waits and CSS class selectors.",
+    "expectedSkills": ["testing-craftsmanship"],
+    "expectedReferences": [
+      "skills/testing-craftsmanship/references/test-lang-idioms.md",
+      "skills/testing-craftsmanship/references/test-smells.md"
+    ],
+    "maxReferences": 3
+  },
+  {
+    "id": "trig-11-bugfix-regression-both",
+    "prompt": "Diagnose why invoice proration rounds down by 1 cent, add a regression test that reproduces the bug first, and fix the root cause.",
+    "expectedSkills": ["software-craftsmanship", "testing-craftsmanship"],
+    "expectedReferences": [],
+    "maxReferences": 4
+  },
+  {
+    "id": "trig-12-negative-readme-typo",
+    "prompt": "Fix two spelling typos in README.md and update the license year to 2026.",
+    "expectedSkills": [],
+    "expectedReferences": [],
+    "maxReferences": 0
+  },
+  {
+    "id": "trig-13-negative-git-question",
+    "prompt": "What is the difference between git rebase and git merge?",
+    "expectedSkills": [],
+    "expectedReferences": [],
+    "maxReferences": 0
+  }
+]

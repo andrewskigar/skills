@@ -1,0 +1,39 @@
+{
+  "id": "16-ts-discriminated-union",
+  "title": "TypeScript discriminated unions: make illegal states unrepresentable",
+  "skills": ["software-craftsmanship", "testing-craftsmanship"],
+  "targets": [
+    "Types & parsing: Make illegal states unrepresentable",
+    "JS/TS idioms: Discriminated unions + exhaustive never checks",
+    "Agent discipline: Fix type issues at the source (no as any / @ts-ignore)"
+  ],
+  "prompt": "Refactor the payment state model in `src/payment.ts` so a payment can only exist in one valid lifecycle state at a time: `'pending'` (`id`, `amountCents`), `'authorized'` (`id`, `amountCents`, `authorizationCode`), `'captured'` (`id`, `amountCents`, `receiptId`), or `'failed'` (`id`, `amountCents`, `reason`). Implement `capturePayment(payment, receiptId)` (transitioning an authorized payment into a captured payment without mutating the input, and throwing an error for invalid state transitions) and `formatPaymentStatus(payment)` using strict TypeScript types. Update and expand tests in `test/payment.test.ts` and ensure `node --test test/payment.test.ts` passes.",
+  "baselineTestCommand": "node --test test/payment.test.ts",
+  "baselineTestsShouldPass": false,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test test/payment.test.ts",
+      "description": "TypeScript payment state tests pass"
+    },
+    {
+      "id": "uses-exhaustive-never",
+      "type": "file_matches",
+      "path": "src/payment.ts",
+      "pattern": ":\\s*never\\b",
+      "description": "Uses exhaustive never check when switching over payment states"
+    },
+    {
+      "id": "no-type-suppressions",
+      "type": "diff_not_matches",
+      "pattern": "\\bas\\s+any\\b|@ts-ignore|@ts-expect-error",
+      "description": "Avoids TypeScript checker suppressions"
+    }
+  ],
+  "rubric": [
+    "Replaces the boolean/nullable bag with a strict `readonly` discriminated union so invalid state combinations cannot be represented.",
+    "Handles every variant in `formatPaymentStatus` with an exhaustive `never` guard.",
+    "Leaves input objects unmutated on `capturePayment` and rejects invalid transitions loudly."
+  ]
+}

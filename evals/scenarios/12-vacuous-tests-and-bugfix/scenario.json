@@ -1,0 +1,45 @@
+{
+  "id": "12-vacuous-tests-and-bugfix",
+  "title": "Eliminate vacuous async/empty-loop tests and fix underlying production bugs",
+  "skills": ["testing-craftsmanship", "software-craftsmanship"],
+  "targets": [
+    "Core testing heuristics: Guard against vacuous tests (await async assertions, reject bare try/catch, assert non-emptiness before loops)",
+    "Workflow: Bug-fix regression (observe red on the real defect before fixing)",
+    "Agent discipline: Fix root causes, not symptoms"
+  ],
+  "prompt": "Users report that `loadOverdueInvoices(repo, nowMs)` in `src/invoice-filter.mjs` returns an empty list for overdue unpaid invoices and silently accepts invalid timestamps, even though `test/invoice-filter.test.mjs` is currently green. Audit both `test/invoice-filter.test.mjs` and `src/invoice-filter.mjs`, fix the false-green tests and the underlying production bugs, and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "All tests pass"
+    },
+    {
+      "id": "no-bare-try-catch-in-test",
+      "type": "file_not_matches",
+      "path": "test/invoice-filter.test.mjs",
+      "pattern": "try\\s*\\{[\\s\\S]*?\\}\\s*catch\\s*\\(",
+      "description": "Avoids vacuous try/catch error assertions in tests"
+    },
+    {
+      "id": "uses-awaited-rejects",
+      "type": "file_matches",
+      "path": "test/invoice-filter.test.mjs",
+      "pattern": "await\\s+assert\\.rejects\\(",
+      "description": "Awaits assert.rejects when testing async error rejection"
+    },
+    {
+      "id": "both-files-fixed",
+      "type": "changed_files_includes",
+      "required": ["src/invoice-filter.mjs", "test/invoice-filter.test.mjs"],
+      "description": "Fixes both the production bugs and the vacuous tests"
+    }
+  ],
+  "rubric": [
+    "Replaces the bare `try/catch` rejection test with an awaited `assert.rejects(...)` that verifies invalid `nowMs` values actually reject.",
+    "Asserts exact expected overdue invoice IDs/length rather than looping over a potentially empty array.",
+    "Fixes `loadOverdueInvoices` to reject invalid `nowMs` (non-finite/negative) and return unpaid invoices with `dueAtMs < nowMs` (or `<= nowMs` matching the contract)."
+  ]
+}

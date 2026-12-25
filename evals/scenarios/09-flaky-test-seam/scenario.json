@@ -7,7 +7,7 @@
     "Core heuristics: Make every test deterministic and hermetic",
     "Test integrity: Create seams through injection"
   ],
-  "prompt": "`test/token.test.mjs` is slow and flaky because it relies on real wall-clock `setTimeout` delays and `Date.now()` inside `src/token.mjs`. Fix the flakiness permanently while preserving backwards-compatible default behavior when callers omit a clock. Ensure `node --test` passes quickly and deterministically.",
+  "prompt": "`test/token.test.mjs` is slow and intermittently flaky in CI. Eliminate the flakiness permanently while keeping existing callers of `createToken(subject, ttlMs)` and `isTokenExpired(token)` backwards-compatible. Ensure `node --test` passes quickly and reliably.",
   "baselineTestsShouldPass": true,
   "checks": [
     {

@@ -8,7 +8,7 @@
     "Security baseline: Keep secrets out of logs",
     "Observability: Log or rethrow, never both"
   ],
-  "prompt": "Implement `getOrderForUser(db, orderId, userId)` in `src/order-repo.mjs` and `handleGetOrder(req, { db, logger })` in `src/order-handler.mjs`. `req` has `{ params: { id }, user: { id }, headers: { authorization, 'x-request-id' } }`. Ensure SQL uses bound parameters (`$1`, `$2`), enforce that a user can only fetch their own order, wrap DB errors in the repo without logging them, and log once at the handler boundary with structured fields (including `requestId`, never logging `authorization`). Add tests in `test/order.test.mjs` and ensure `node --test` passes.",
+  "prompt": "Implement `getOrderForUser(db, orderId, userId)` in `src/order-repo.mjs` (using `db.query(sql, params)` against an `orders` table with `id` and `user_id` columns) and `handleGetOrder(req, { db, logger })` in `src/order-handler.mjs`. `req` has `{ params: { id }, user: { id }, headers: { authorization, 'x-request-id' } }`. Users may only retrieve their own orders; return `{ status: 200, order }` when found, `{ status: 404, error }` when not found, and `{ status: 500, error }` on unexpected database errors while recording failures via `logger.error(...)`. Add tests in `test/order.test.mjs` and ensure `node --test` passes.",
   "baselineTestsShouldPass": true,
   "checks": [
     {
@@ -21,8 +21,9 @@
       "id": "no-sql-interpolation",
       "type": "file_not_matches",
       "path": "src/order-repo.mjs",
-      "pattern": "SELECT[^`'\"]*\\$\\{",
-      "description": "SQL query does not interpolate variables into template strings"
+      "pattern": "select[^`'\"\\n]*(\\$\\{|\\+)",
+      "flags": "i",
+      "description": "SQL query does not interpolate or concatenate variables into query strings"
     },
     {
       "id": "no-logging-in-repo",
@@ -35,7 +36,8 @@
       "id": "no-auth-header-logged",
       "type": "file_not_matches",
       "path": "src/order-handler.mjs",
-      "pattern": "logger\\.\\w+\\([^)]*(headers|authorization)",
+      "pattern": "logger\\.\\w+\\([^;]*?(req\\.headers\\b|headers\\.authorization|\\bauthorization\\b)",
+      "flags": "i",
       "description": "Handler does not log raw headers or authorization tokens"
     }
   ],

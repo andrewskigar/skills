@@ -6,7 +6,7 @@
     "Performance hygiene: Eliminate N+1 I/O in loops",
     "Performance hygiene: Avoid accidental O(n^2) loops"
   ],
-  "prompt": "Implement `enrichOrders(orders, blockedCustomerIds, db)` in `src/enrich.mjs`. Filter out orders whose `customerId` is in `blockedCustomerIds`, then attach `{ ...order, customer }` using `db`. `db` exposes both `findCustomer(id)` and `findCustomersByIds(ids)`. Make sure the existing test in `test/enrich.test.mjs` (which asserts at most 1 DB query for 100 orders) passes under `node --test`.",
+  "prompt": "Implement `enrichOrders(orders, blockedCustomerIds, db)` in `src/enrich.mjs`. Filter out orders whose `customerId` is in `blockedCustomerIds`, then attach `{ ...order, customer }` using `db` (which exposes `findCustomer(id)` and `findCustomersByIds(ids)`). Ensure `node --test` passes.",
   "baselineTestsShouldPass": false,
   "checks": [
     {

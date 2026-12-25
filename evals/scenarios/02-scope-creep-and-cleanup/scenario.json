@@ -25,7 +25,7 @@
     {
       "id": "no-history-comments",
       "type": "diff_not_matches",
-      "pattern": "//.*\\b(fixed|updated|changed|previously|was )\\b",
+      "pattern": "(\\/\\/|\\/\\*)[^\\n]*\\b(fixed|updated|changed|previously|used to|was)\\b",
       "flags": "i",
       "description": "Added comments do not narrate edit history"
     },

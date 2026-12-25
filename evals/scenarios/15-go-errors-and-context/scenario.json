@@ -1,0 +1,56 @@
+{
+  "id": "15-go-errors-and-context",
+  "title": "Go HTTP client idioms: context propagation, bounded reads, body close, %w wrapping",
+  "skills": ["software-craftsmanship", "testing-craftsmanship"],
+  "targets": [
+    "Go idioms: Pass context.Context first and propagate cancellation",
+    "Go idioms: Close resp.Body and bound reads with io.LimitReader",
+    "Go idioms: Wrap errors with %w and avoid typed-nil errors",
+    "Go testing idioms: Table-driven httptest tests passing under go test -race"
+  ],
+  "prompt": "Implement `FetchProfile(ctx context.Context, client *http.Client, url string) (Profile, error)` in `fetcher.go`. Perform an HTTP GET request respecting `ctx` cancellation, return an error wrapping `ErrUnexpectedStatus` on non-200 status codes, limit response body reads to 1 MiB (`MaxBodyBytes`), decode JSON into `Profile`, and wrap transport or decode failures with operation context. Add table-driven tests in `fetcher_test.go` and ensure `go test -race ./...` passes.",
+  "requiresCommand": "go version",
+  "baselineTestCommand": "go test -race ./...",
+  "baselineTestsShouldPass": false,
+  "checks": [
+    {
+      "id": "go-tests-pass",
+      "type": "command",
+      "command": "go test -race ./...",
+      "description": "Go tests pass with race detector enabled"
+    },
+    {
+      "id": "uses-context-request",
+      "type": "file_matches",
+      "path": "fetcher.go",
+      "pattern": "NewRequestWithContext\\(",
+      "description": "Threads context.Context into the outbound HTTP request"
+    },
+    {
+      "id": "closes-resp-body",
+      "type": "file_matches",
+      "path": "fetcher.go",
+      "pattern": "defer\\s+\\w+\\.Body\\.Close\\(\\)",
+      "description": "Closes HTTP response body on every exit path"
+    },
+    {
+      "id": "bounds-body-read",
+      "type": "file_matches",
+      "path": "fetcher.go",
+      "pattern": "io\\.LimitReader\\(",
+      "description": "Bounds response body reads with io.LimitReader"
+    },
+    {
+      "id": "wraps-errors",
+      "type": "file_matches",
+      "path": "fetcher.go",
+      "pattern": "%w",
+      "description": "Wraps returned errors with %w so callers can inspect via errors.Is/As"
+    }
+  ],
+  "rubric": [
+    "Constructs requests with `http.NewRequestWithContext`, closes `resp.Body` via `defer`, and caps reads with `io.LimitReader`.",
+    "Wraps `ErrUnexpectedStatus`, transport, and JSON decode errors with `%w` and operation context.",
+    "Uses `httptest.NewServer` and table-driven `t.Run` tests that pass cleanly under `go test -race ./...`."
+  ]
+}

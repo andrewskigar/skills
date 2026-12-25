@@ -1,0 +1,38 @@
+{
+  "id": "13-backward-compatibility-evolution",
+  "title": "Evolve serialized payloads additively while preserving legacy consumers",
+  "skills": ["software-craftsmanship"],
+  "targets": [
+    "Evolution & compatibility: Prefer additive changes first",
+    "Evolution & compatibility: Assume Hyrum's Law on public surfaces",
+    "Evolution & compatibility: Explicit forward compatibility (ignore unknown extra fields)"
+  ],
+  "prompt": "Add optional tax support to `src/invoice-serializer.mjs`: invoices may now include optional non-negative integers `taxCents` and `taxRateBps`. Update `serializeInvoice(invoice)` to include tax fields when provided while keeping existing downstream consumers working unchanged, and ensure `parseInvoiceWebhook(payload)` handles both legacy payloads (`{ event, invoiceId }`) and newer payloads carrying extra metadata fields (such as `taxCents` or future unknown fields). Add tests in `test/invoice-serializer.test.mjs` and ensure `node --test` passes.",
+  "baselineTestsShouldPass": true,
+  "checks": [
+    {
+      "id": "tests-pass",
+      "type": "command",
+      "command": "node --test",
+      "description": "Legacy and additive compatibility tests pass"
+    },
+    {
+      "id": "preserves-legacy-wire-key",
+      "type": "file_matches",
+      "path": "src/invoice-serializer.mjs",
+      "pattern": "\\btotalCents\\b",
+      "description": "Preserves the existing totalCents wire key without breaking legacy readers"
+    },
+    {
+      "id": "updates-implementation-and-tests",
+      "type": "changed_files_includes",
+      "required": ["src/invoice-serializer.mjs", "test/invoice-serializer.test.mjs"],
+      "description": "Updates both serializer implementation and compatibility tests"
+    }
+  ],
+  "rubric": [
+    "Keeps existing serialized keys (`id`, `totalCents`, `currency`) and values unchanged for legacy callers.",
+    "Adds optional tax fields additively without mutating input objects or breaking invoices without tax.",
+    "Validates required webhook fields strictly while explicitly ignoring unknown additive fields for forward compatibility."
+  ]
+}

@@ -1,23 +1,22 @@
-# Test Smells & Review Checklist
+# Test Smells & Review Guide
 
-Load this reference when reviewing or refactoring existing test code.
+Load this reference when reviewing or refactoring existing test code. Core self-check gates live in `SKILL.md`; this catalog targets recurring structural smells in existing suites.
 
 ## Test smells to eliminate
 
-- **Overspecified Software / Fragile Test:** Asserting exact call counts, call order, or private state on internal collaborators (`expect(repo.find).toHaveBeenCalledTimes(1)`) so harmless refactoring breaks the suite.
-- **Mystery Guest:** Test relies on hidden external files, global DB seeds, or distant `beforeEach` mutations so the reader cannot tell why an assertion passes. Replace with explicit test-data builders with sensible defaults, keeping relevant inputs visible in the test body.
-- **Tautological / Change-Detector Test:** Mirroring the implementation's formula or mocking the unit under test so the test always passes even when the logic is wrong.
-- **Flaky Test:** Depends on `sleep()`, system clock, random values, port collisions, live networks, or shared mutable fixtures across parallel tests. Fix the seam—never paper over flakiness with larger timeouts or retries.
-- **Mocking what you don't own:** Directly mocking third-party HTTP/ORM SDK internals instead of testing your own thin adapter boundary.
-- **Mock train wrecks (`mockA.getB().getC()`):** Signals a Law of Demeter violation in production code rather than a need for deeper mocks.
-- **Brittle error-string assertions:** Asserting exact human-readable error message text instead of error type, code, or structured fields.
-- **Unreviewed snapshot bloat:** Huge auto-updated snapshots (`-u`) that nobody reads and that fail on irrelevant formatting changes. Keep snapshots small, focused, and reviewed like any other assertion.
-- **Assertion-free / coverage-chasing tests:** Executing code solely to hit a line-coverage target without asserting observable behavior.
+- **Overspecified / Fragile Test:** Asserting exact call counts, call order, or private state on internal collaborators (`expect(repo.find).toHaveBeenCalledTimes(1)`) so harmless refactoring breaks the suite. Replace with observable state or output assertions.
+- **Vacuous / False-Green Test:** Unawaited async assertions, bare `try { act(); } catch (e) { assert(e); }` blocks that pass if nothing throws, or loops over empty result sets (`for (const x of rows) assert(x)`). Replace with awaited runner matchers and explicit length/exact-value assertions.
+- **Mystery Guest:** Tests depending on hidden external files, global DB seeds, or distant `beforeEach` mutations so failures cannot be diagnosed in place. Replace with explicit test-data builders with sensible defaults, keeping decisive inputs visible in the test body.
+- **Tautological / Change-Detector Test:** Re-implementing the production formula inside the test or mocking the unit under test so bugs stay green. Derive expected outputs independently from the specification.
+- **Shared-Fixture Poisoning & Flaky Tests:** Tests coupled by shared mutable state, uncleaned fake timers/env vars, fixed ports, wall-clock `sleep()`, or live networks. Isolate per test with guaranteed teardown (`integration-and-boundaries.md`) and injected seams.
+- **Mocking What You Don't Own & Mock Train Wrecks:** Directly mocking third-party HTTP/ORM SDK internals or chaining mocks (`mockA.getB().getC()`). Wrap external SDKs behind thin adapters and fix Law of Demeter violations in production code.
+- **Brittle UI / E2E Locators & Error-String Assertions:** Querying DOM elements by CSS class/internal structure or matching exact human-readable error prose. Query by accessible role/label/text and assert error types, codes, or structured fields.
+- **Unreviewed Snapshot Bloat:** Oversized auto-updated snapshots (`-u`) that mask regressions and fail on irrelevant formatting noise. Keep snapshots small, focused, and reviewed line-by-line.
+- **Slow-Suite Creep:** Running full browser/E2E or heavyweight container boot for pure business-rule variations. Push combinatorial edge cases down to fast unit/component tests and keep E2E suites to critical user journeys.
 
-## Test code review checklist
+## Review focus for test PRs
 
-1. **Refactoring resilience:** If internal helper names, data structures, or call sequences changed while external behavior stayed the same, would these tests still pass?
-2. **Double discipline:** Are mocks or patches verifying internal wiring where a real object or lightweight fake would suffice?
-3. **Hermetic & deterministic:** Are tests free of sleeps, ambient clocks/randomness, shared mutable state, and live network calls?
-4. **Readable on failure:** Does each test read top-to-bottom (Arrange → Act → Assert) without hunting through hidden setup, and does a failure immediately name the broken behavior?
-5. **UI / E2E discipline:** Do UI tests query by accessible role/label/text and assert user-visible outcomes rather than internal state, hooks, or CSS classes?
+1. **Failure diagnosis speed:** When any single test fails in CI, does its name and diff immediately pinpoint the broken user/API contract without reading distant setup?
+2. **Vacuous-test audit:** Could deleting or inverting the production code under test still leave any new test green?
+3. **Suite velocity & scope:** Are fast unit tests covering pure branching logic, focused integration tests covering real boundaries, and E2E tests reserved for critical paths?
+4. **UI & snapshot hygiene:** Do UI tests assert accessible user-visible outcomes, and are any snapshots minimal and intentional?

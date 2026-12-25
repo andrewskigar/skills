@@ -1,33 +1,38 @@
 # Architecture Principles — Coupling, Cohesion, Composition & Law of Demeter
 
-Load this reference when designing module/package boundaries, decomposing a feature, or diagnosing structural coupling and cohesion issues. Composition over inheritance, Tell-Don't-Ask, boundary parsing, and control-flow rules live in `SKILL.md`; this file adds the structural detail behind them.
+Load this reference when designing module/package boundaries, decomposing a feature, modeling domain primitives, or diagnosing structural coupling and cohesion issues.
 
 ## Coupling (minimize & localize)
-Aim for **data coupling** (passing only the values a unit needs) and avoid stronger forms:
-- **Avoid common/global coupling:** Replace mutable singletons, shared module-level state, and ambient globals with explicit parameters or constructor injection.
-- **Avoid control coupling:** Replace boolean/mode flags that steer internal branches with separate functions or polymorphism.
-- **Avoid stamp coupling:** Pass only the narrow fields or interface a function needs instead of an entire fat context/request object—unless the wider value is a cohesive Value Object.
-- **Eliminate temporal coupling:** When methods must be called in a secret order (`init()` → `configure()` → `run()`), enforce order via construction, a single entry point, or compile-time typestate.
-- **Weaken connascence across boundaries:** Across modules, prefer static, name-based contracts (named args, typed structs, narrow interfaces) over positional order, magic values, or duplicated algorithms (connascence of algorithm).
-- **Respect module privacy:** Reach other modules only through their public surface—no reflection, `_private` access, or deep imports of internal files outside tests designed for it.
+Aim for **data coupling** (passing only the values a unit needs):
+- **Eliminate common/global coupling:** Pass dependencies through explicit parameters or constructor injection instead of mutable singletons, shared module-level state, or ambient globals.
+- **Eliminate control coupling:** Split boolean/mode flags that steer internal branches into separate functions or polymorphic collaborators.
+- **Narrow stamp coupling:** Pass only the fields or narrow interface a function needs instead of an entire fat context/request object—unless the wider value is a cohesive Value Object.
+- **Make call order structural (no temporal coupling):** Enforce required sequences (`init()` → `configure()` → `run()`) through construction, a single entry point, or compile-time typestate.
+- **Weaken connascence across boundaries:** Prefer static, name-based contracts (named args, typed structs, narrow interfaces) over positional order, magic values, or duplicated algorithms across modules.
+- **Respect module privacy:** Access other modules exclusively through their public surface rather than reflection, `_private` fields, or deep internal imports.
 
 ## Cohesion (keep related secrets together)
-- **Target functional or informational cohesion:** Group functions that accomplish one clear task or operate on one hidden data representation/invariant (e.g. `encode` + `decode` for one wire format).
-- **Eliminate coincidental and temporal cohesion:** Break up `utils`/`helpers` grab bags and avoid grouping unrelated steps solely because they run at the same time (e.g. a giant `startup()` mixing config, DB migrations, and cache warming—orchestrate them instead of entangling their internals).
-- **Split disjoint state clusters:** When a class's methods partition into subsets that share no fields, split it into separate cohesive classes.
-- **Guard against information leakage:** If two modules both know the same file format, schema detail, or parsing rule, merge that secret into one *deep module* rather than splitting it for artificial brevity.
+- **Target functional or informational cohesion:** Group functions that accomplish one clear task or share one hidden representation/invariant (e.g. `encode` + `decode` for one wire format).
+- **Replace coincidental and temporal grab bags:** Split generic `utils`/`helpers` files into domain modules, and orchestrate distinct lifecycle phases (config, migrations, cache warming) as separate units instead of entangling them inside one `startup()` body.
+- **Split disjoint state clusters:** When a class's methods partition into subsets sharing no fields, extract separate cohesive classes.
+- **Contain information leakage:** When two modules share knowledge of a file format, schema detail, or parsing rule, consolidate that secret into one *deep module*.
+
+## Domain primitives (money, time & identity)
+- **Model money with exact precision:** Store and compute currency amounts in integer minor units (e.g. `priceCents`) or arbitrary-precision `Decimal` paired with currency and explicit rounding rules—never binary floating-point numbers (`float`/`double`/JS `number` dollars).
+- **Store UTC; convert timezones at edges:** Persist and transmit timestamps in UTC (ISO-8601 with offset or epoch units) and convert to IANA timezones only at UI/presentation boundaries; treat calendar arithmetic as timezone-aware (days are not always 24 hours across DST).
+- **Type opaque IDs and quantities:** Distinguish domain identifiers (`OrderId`, `CustomerId`) with newtypes/branded types or Value Objects when swapping two raw strings/ints would cause silent bugs.
 
 ## Composition (object & functional)
-- **Favor functional composition for data transformations:** Build complex logic by composing small, pure, single-purpose functions (`parse -> validate -> price -> format`) instead of stateful object graphs that mutate shared fields across steps.
-- **Apply Functional Core, Imperative Shell:** Keep business rules, calculations, and state transitions in a pure, side-effect-free core (easy to test without mocks); push I/O, clocks, randomness, and persistence to a thin imperative shell at the edges.
-- **Keep hierarchies shallow:** Limit inheritance to 2 levels unless extending a framework designed around deeper hierarchies; never extend a class just to reuse its helper methods, and avoid `Base*`/`Abstract*` classes that bundle unrelated helpers.
+- **Compose pure data transformations:** Build pipelines from small, pure functions (`parse -> validate -> price -> format`) instead of stateful object graphs mutating shared fields across steps.
+- **Apply Functional Core, Imperative Shell:** Keep business rules, calculations, and state transitions in a pure, side-effect-free core (testable without mocks); push I/O, clocks, randomness, and persistence to a thin imperative shell at the edges.
+- **Keep hierarchies shallow:** Limit inheritance to 2 levels unless extending a framework built around deeper hierarchies; share helper logic through composition rather than `Base*`/`Abstract*` utility superclasses.
 
 ## Law of Demeter
-- **Talk only to immediate collaborators** on behavioral objects: `self`, method parameters, objects constructed locally, and direct fields—avoid train wrecks (`order.getCustomer().getWallet().deduct(amount)`).
-- **Fix violations with domain operations, not forwarding getters:** Expose a meaningful operation (`order.charge(amount)`) rather than `getCustomerWalletBalance()`-style pass-throughs.
-- **Balance Hide Delegate vs. Remove Middle Man:** If enforcing Demeter creates a class full of trivial 1-line forwarding getters, expose the collaborator or rethink the domain boundary instead of keeping a shallow Middle Man.
+- **Talk only to immediate collaborators** on behavioral objects (`self`, method parameters, locally constructed objects, direct fields) rather than chaining through nested internals (`order.getCustomer().getWallet().deduct(amount)`).
+- **Fix violations with domain operations:** Expose a meaningful operation (`order.charge(amount)`) instead of forwarding getters like `getCustomerWalletBalance()`.
+- **Balance Hide Delegate vs. Remove Middle Man:** When enforcing Demeter produces a class full of trivial 1-line forwarding getters, expose the collaborator or reshape the domain boundary instead of keeping a shallow Middle Man.
 
 ## SOLID specifics
-SRP, OCP, and DIP trade-offs are resolved in the `SKILL.md` tie-breaker table. The remaining two:
-- **LSP (Liskov Substitution):** Subtypes and interface implementations honor the caller's behavioral contract, not just the type signature—callers never need `instanceof` checks on the concrete type.
-- **ISP (Interface Segregation):** Define narrow, consumer-owned interfaces (1–3 methods) so callers never depend on methods they don't use; split fat interfaces when consumers use only a subset.
+SRP, OCP, and DIP trade-offs live in the `SKILL.md` tie-breaker table. The remaining two:
+- **LSP (Liskov Substitution):** Subtypes and implementations honor the caller's full behavioral contract (preconditions, postconditions, invariants) so callers operate solely through the interface without concrete type checks.
+- **ISP (Interface Segregation):** Define narrow, consumer-owned interfaces (1–3 methods) so callers depend only on operations they actually use; split fat interfaces by consumer role.
